@@ -17,6 +17,7 @@ env:
   NUGET_SOURCE: ${{ vars.NUGET_SOURCE }}
   BASE_IMAGE: ${{ vars.BASE_IMAGE }}
   JELLYFIN_MIRROR_URL: ${{ vars.JELLYFIN_MIRROR_URL }}
+  JELLYFIN_WEB_MIRROR_URL: ${{ vars.JELLYFIN_WEB_MIRROR_URL }}
   SDK_IMAGE_REPO: ${{ vars.SDK_IMAGE_REPO }}
   REGISTRY_IMAGE: ${{ vars.REGISTRY_IMAGE }}
   USE_MIRROR: ${{ vars.USE_MIRROR }}
@@ -43,8 +44,8 @@ jobs:
           fi
           # jellyfin-web submodule 同款内网镜像覆盖机制(.gitmodules 指上游 GitHub,
           # 内网 Forgejo 构建时经此变量改指内网 mirror, 凭据走全局 insteadOf)
-          if [ -n "${JELLYFINWEB_MIRROR_URL:-}" ]; then
-            git config submodule.jellyfin-web.url "$JELLYFINWEB_MIRROR_URL"
+          if [ -n "${JELLYFIN_WEB_MIRROR_URL:-}" ]; then
+            git config submodule.jellyfin-web.url "$JELLYFIN_WEB_MIRROR_URL"
           fi
           OWNER="${GITHUB_REPOSITORY%%/*}"
           MIRROR_TOKEN="${{ secrets.JELLYFIN_MIRROR_TOKEN }}"
