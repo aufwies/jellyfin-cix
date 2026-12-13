@@ -11,8 +11,9 @@
 ARG BASE_IMAGE=docker.io/jellyfin/jellyfin:10.11.11
 FROM ${BASE_IMAGE}
 
-# CIX VPU 专有二进制（deb 解包；仅 VPU 组件：ffmpeg + libav 四件套。
-# GPU 走 panthor 开源栈，cix-gpu-umd/VAAPI/CME 均不参与，勿再加回）
+# CIX VPU 专有二进制（deb 解包：ffmpeg + libav 四件套 + libcme 2D 引擎 + libdrm_cix/DPU。
+# GPU 走 panthor 开源栈，cix-gpu-umd/VAAPI 不参与；libcme 1.2.0 为官方 cix-mm 2D 引擎
+# （缩放/色转/裁剪，自动调度 CPU/GPU/DPU），依赖 libdrm_cix + libOpenCL + libyuv，见下）
 # sky1-ffmpeg deb = ffmpeg-sky1 8.0.1 + mvx DSL 硬件缩放 (dsl_ratio)，替代 cix ffmpeg 主位
 COPY debs/ /tmp/cix-debs/
 RUN cd /tmp/cix-debs && \
@@ -34,7 +35,7 @@ RUN if [ "${USE_MIRROR}" = "true" ]; then \
     && apt-get update -qq && \
     apt-get install -y --no-install-recommends \
         libavdevice61 libpostproc58 libswresample5 libswscale8 \
-        libyuv0 ocl-icd-libopencl1 \
+        libyuv0 ocl-icd-libopencl1 libjpeg62-turbo \
     && rm -rf /var/lib/apt/lists/*
 
 # Vulkan 运行时 (Mali panvk, GPU scale_vulkan 滤镜管线); mesa>=26.1 必须 (25.0 panvk 初始化失败)
